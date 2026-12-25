@@ -1,0 +1,35 @@
+# ===== Secrets / DB Credentials =====
+*.env
+.env
+.env.*
+*.pem
+*.key
+db_config.json
+connection.json
+*_credentials*
+.pgpass
+config.json
+service_account_key.json
+*service_account*.json
+
+# ===== Exported Data (Business Sensitive) =====
+*.csv
+!sample_*.csv
+!example_*.csv
+exports/
+outputs/
+
+# ===== OS / IDE =====
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# ===== Logs =====
+*.log
+
+# ===== 受眾包產出（含個資，勿上傳）=====
+*.csv
+
+__pycache__/
+*.pyc

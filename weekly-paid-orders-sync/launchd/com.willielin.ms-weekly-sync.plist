@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.ms-weekly-sync</string>
+
+    <!-- 2026-09-15 改成條件觸發：不再猜時間，改由 vpn_gate_sync.sh 判斷
+         「DB 連不連得到」。連不到就 3 秒內靜靜結束（只做 TCP 探測、不登入 DB）。
+
+         為什麼不用固定時鐘：9/14~9/15 三班（10:00、10:10、11:00）全部撲空，
+         用戶實際連上的時間是 10:17 與 11:01——VPN 連線時刻本質浮動，
+         往後挪只是換一個會猜錯的數字。加上 launchd 遇機器休眠會延後觸發
+         （排 10:00 實際 10:10），固定時鐘點在這台機器上本就不可靠。
+
+         時段/冷卻/同步日等條件都寫在 vpn_gate_sync.sh 開頭，改那裡即可。 -->
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>~/MS_New_BA/.github-staging/sql-data-extraction-tools/weekly-paid-orders-sync/vpn_gate_sync.sh</string>
+    </array>
+
+    <!-- 每 5 分鐘醒來一次。絕大多數情況下腳本在毫秒內就因「非同步日/非時段」
+         結束，成本可忽略；真正會做 TCP 探測的只有週一/二 09:00~18:00。 -->
+    <key>StartInterval</key>
+    <integer>300</integer>
+
+    <!-- VPN 連上/斷線時系統會改寫 resolv.conf，藉此做到近乎即時的觸發，
+         不必等下一個 5 分鐘輪詢。這是加分項：就算 launchd 因檔案被重建而
+         停止監看，上面的 StartInterval 仍是可靠的後盾。 -->
+    <key>WatchPaths</key>
+    <array>
+        <string>/var/run/resolv.conf</string>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>~/MS_New_BA/logs/ms-weekly-sync.log</string>
+    <key>StandardErrorPath</key>
+    <string>~/MS_New_BA/logs/ms-weekly-sync.err.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

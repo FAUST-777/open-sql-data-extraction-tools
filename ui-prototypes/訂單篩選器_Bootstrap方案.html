@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訂單篩選器 - Bootstrap 方案</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* 確保篩選器容器有足夠的空間 */
+        .filter-container {
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        /* 第一排篩選條件容器 - 使用 flexbox 自動換行 */
+        .filter-row-1 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* 第二排篩選條件容器 */
+        .filter-row-2 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* 每個下拉選單的基本樣式 - 設定最小寬度，允許擴展 */
+        .filter-select {
+            min-width: 180px;
+            flex: 0 1 auto;
+            /* flex-grow: 0 表示不會自動擴展，但可以手動設定寬度 */
+        }
+
+        /* 關鍵字搜尋框 - 佔用更多空間 */
+        .filter-keyword {
+            min-width: 300px;
+            flex: 1 1 auto;
+        }
+
+        /* 日期範圍選擇器容器 */
+        .date-range-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 280px;
+            flex: 0 1 auto;
+        }
+
+        .date-range-group label {
+            white-space: nowrap;
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+
+        .date-input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* 動態新增的下拉選單 - 使用動畫效果 */
+        .dynamic-select {
+            min-width: 200px;
+            flex: 0 1 auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* 按鈕區域 */
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* 響應式設計 - 小螢幕時調整 */
+        @media (max-width: 768px) {
+            .filter-row-1,
+            .filter-row-2 {
+                flex-direction: column;
+            }
+
+            .filter-select,
+            .filter-keyword,
+            .date-range-group {
+                width: 100%;
+                min-width: 100%;
+            }
+        }
+
+        /* 確保下拉選單不會因為內容過長而縮小 */
+        .form-select {
+            min-width: inherit;
+        }
+
+        /* 長文字處理 - 使用省略號 */
+        .form-select option {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid filter-container">
+        <!-- 第一排篩選條件 -->
+        <div class="filter-row-1" id="filterRow1">
+            <!-- 所有團別 -->
+            <select class="form-select filter-select" id="campaignSelect">
+                <option selected>所有團別</option>
+                <option value="1">團別1</option>
+                <option value="2">團別2</option>
+            </select>
+
+            <!-- 所有訂單 -->
+            <select class="form-select filter-select" id="orderTypeSelect">
+                <option selected>所有訂單</option>
+                <option value="1">訂單類型1</option>
+                <option value="2">訂單類型2</option>
+            </select>
+
+            <!-- 所有繳費方式 -->
+            <select class="form-select filter-select" id="paymentMethodSelect">
+                <option selected>所有繳費方式</option>
+                <option value="1">繳費方式1</option>
+                <option value="2">繳費方式2</option>
+            </select>
+
+            <!-- 所有取貨方式 - 觸發動態選單的關鍵 -->
+            <select class="form-select filter-select" id="pickupMethodSelect">
+                <option value="">所有取貨方式</option>
+                <option value="store">超商取貨</option>
+                <option value="home">宅配到府</option>
+                <option value="pickup_point">指定取貨點</option>
+            </select>
+
+            <!-- 動態新增的下拉選單容器（初始隱藏） -->
+            <select class="form-select filter-select dynamic-select" id="dynamicStoreSelect" style="display: none;">
+                <option selected>請選擇店鋪</option>
+                <option>黑心超級店鋪七八九十一二三四五六七八九十</option>
+                <option>其他店鋪選項</option>
+            </select>
+        </div>
+
+        <!-- 關鍵字搜尋 -->
+        <div class="mb-3">
+            <input type="text" class="form-control filter-keyword" 
+                   placeholder="會員 商品 貨運編號 關鍵字" id="keywordInput">
+        </div>
+
+        <!-- 第二排篩選條件 -->
+        <div class="filter-row-2" id="filterRow2">
+            <!-- 訂單成立日 -->
+            <div class="date-range-group">
+                <label for="orderDateStart">訂單成立日</label>
+                <input type="date" class="form-control date-input" id="orderDateStart" value="2025-02-04">
+                <span>~</span>
+                <input type="date" class="form-control date-input" id="orderDateEnd" value="2025-02-04">
+            </div>
+
+            <!-- 訂單出貨日 -->
+            <div class="date-range-group">
+                <label for="shipDateStart">訂單出貨日</label>
+                <input type="date" class="form-control date-input" id="shipDateStart" placeholder="起始日期">
+                <span>~</span>
+                <input type="date" class="form-control date-input" id="shipDateEnd" placeholder="結束日期">
+            </div>
+
+            <!-- 是否含賣場商品 -->
+            <select class="form-select filter-select" id="marketplaceSelect">
+                <option selected>不限制是否含賣場商品</option>
+                <option value="yes">含賣場商品</option>
+                <option value="no">不含賣場商品</option>
+            </select>
+
+            <!-- 顯示筆數 -->
+            <select class="form-select filter-select" id="pageSizeSelect">
+                <option value="10">10筆</option>
+                <option value="20" selected>20筆</option>
+                <option value="50">50筆</option>
+                <option value="100">100筆</option>
+            </select>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="filter-actions">
+            <button type="button" class="btn btn-warning" id="clearBtn">
+                <i class="bi bi-arrow-clockwise"></i> 清空
+            </button>
+            <button type="button" class="btn btn-primary" id="searchBtn">
+                <i class="bi bi-search"></i> 搜尋
+            </button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 動態顯示/隱藏店鋪選單
+        document.getElementById('pickupMethodSelect').addEventListener('change', function() {
+            const dynamicSelect = document.getElementById('dynamicStoreSelect');
+            const selectedValue = this.value;
+
+            // 根據選擇的取貨方式決定是否顯示動態選單
+            // 這裡假設選擇「指定取貨點」時需要顯示店鋪選單
+            if (selectedValue === 'pickup_point' || selectedValue === 'store') {
+                // 顯示動態選單
+                dynamicSelect.style.display = 'block';
+                // 確保有足夠寬度，不會擠壓其他元素
+                dynamicSelect.style.minWidth = '200px';
+            } else {
+                // 隱藏動態選單
+                dynamicSelect.style.display = 'none';
+            }
+        });
+
+        // 清空按鈕功能
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            // 重置所有表單元素
+            document.querySelectorAll('select, input[type="text"], input[type="date"]').forEach(function(element) {
+                if (element.type === 'date') {
+                    // 日期欄位重置為空
+                    element.value = '';
+                } else if (element.tagName === 'SELECT') {
+                    // 下拉選單重置為第一個選項
+                    element.selectedIndex = 0;
+                } else {
+                    // 文字輸入框清空
+                    element.value = '';
+                }
+            });
+
+            // 隱藏動態選單
+            document.getElementById('dynamicStoreSelect').style.display = 'none';
+        });
+
+        // 搜尋按鈕功能
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            // 這裡可以收集所有篩選條件並執行搜尋
+            console.log('執行搜尋...');
+            // 實際的搜尋邏輯需要根據後端 API 實作
+        });
+    </script>
+</body>
+</html>

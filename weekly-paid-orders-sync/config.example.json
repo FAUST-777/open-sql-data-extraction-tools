@@ -1,0 +1,15 @@
+{
+  "db": {
+    "host": "<DB_HOST>",
+    "port": 5432,
+    "dbname": "matching-system",
+    "user": "willie",
+    "password": "在這裡填 DB 密碼（此檔為範本，實際請填在 config.json）"
+  },
+  "private_sheet": {
+    "spreadsheet_id": "YOUR_GOOGLE_ID",
+    "gid": 0
+  },
+  "service_account_json": "~/MS_New_BA/service_account_key.json",
+  "slack_webhook_url": "選填：Slack Incoming Webhook URL（留空 = 不發 Slack 通知）"
+}
